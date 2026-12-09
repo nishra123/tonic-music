@@ -1,0 +1,16 @@
+# rendered audio
+out/
+examples/out/
+# sounds and tools: downloaded by `tonic setup`, never committed
+soundfonts/
+tools/sfizz/
+cache/
+# build / test leftovers
+dist/
+build/
+site/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc

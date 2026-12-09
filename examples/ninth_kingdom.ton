@@ -1,0 +1,72 @@
+# Rise of the Ninth Kingdom - cinematic orchestra in D minor with tempo and dynamic cues
+# Real recorded strings, horn, trumpet and timpani from VSCO 2 CE (vsco:...),
+# piano / choir / basses / string pad from MuseScore General.
+title "Rise of the Ninth Kingdom"
+tempo 70
+humanize 0.2
+master cinematic
+
+instrument piano   piano           vol 0.65 pan -0.2  reverb 0.45
+instrument pad     strings         vol 0.40           reverb 0.6
+instrument violins vsco:violins    vol 0.85 pan -0.3  reverb 0.5
+instrument violas  vsco:violas     vol 0.75 pan 0.1   reverb 0.5
+instrument celli   vsco:celli      vol 0.85 pan 0.3   reverb 0.45
+instrument basses  contrabass      vol 0.65 pan 0.35  reverb 0.4
+instrument horns   vsco:horn       vol 0.85 pan 0.2   reverb 0.6
+instrument trumpet vsco:trumpet    vol 0.7  pan -0.1  reverb 0.6
+instrument choir   choir           vol 0.5            reverb 0.7
+instrument timp    vsco:timpani    vol 0.9            reverb 0.5
+instrument perc    drums:orchestra vol 0.8            reverb 0.45
+
+let arp = (D4/e A4 F5 A4)*2 | (Bb3/e F4 D5 F4)*2 | (F3/e C4 A4 C4)*2 | (C4/e G4 E5 G4)*2
+
+section intro {
+  piano:   pp $arp
+  pad:     pp Dm@3/w Bb@2/w F@3/w C@3/w
+  violins: pp ~/w ~/w A4/w G4/w
+  cue pad fade 0.0 -> 0.8
+}
+
+section build {
+  piano:   mp $arp
+  pad:     mp Dm@3/w Bb@2/w F@3/w C@3/w
+  violins: mp A4/w Bb4/w C5/w E5/w
+  violas:  mp F3/w F3/w A3/w G3/w
+  celli:   mf D2/h. A2/q | Bb2/h. F2/q | F2/h. C3/q | C2/h E2/h
+  basses:  mf D2/w Bb1/w F1/w C2/w
+  timp:    ~/w ~/w ~/w (D2/e)*8
+  cue tempo 70 -> 84
+  cue all fade 0.7 -> 1.0
+}
+
+section theme {
+  tempo 84
+  pad:     f Dm@3/w Bb@2/w F@3/w C@3/w Dm@3/w Gm@3/w Bb@2/w A7@2/w
+  violins: f Dm@4/w Bb@3/w F@4/w C@4/w Dm@4/w Gm@3/w Bb@3/w A7@3/w
+  violas:  mf [D3 A3]/w [D3 F3]/w [C3 A3]/w [C3 G3]/w [D3 A3]/w [D3 G3]/w [D3 F3]/w [C#3 E3]/w
+  horns:   f D4/h. E4/q | F4/h E4/q D4/q | C4/h. D4/q | E4/w | F4/h. G4/q | A4/h G4/q F4/q | E4/h. F4/q | E4/w
+  trumpet: mp ~/w ~/w ~/w ~/w F4/h. G4/q | A4/h G4/q F4/q | E4/h. F4/q | E4/w
+  celli:   f D2/q D2 A2 D2 | Bb2 Bb2 F2 Bb2 | F2 F2 C3 F2 | C2 C2 G2 C2 | D2 D2 A2 D2 | G2 G2 D2 G2 | Bb2 Bb2 F2 Bb2 | A2 A2 E2 A2
+  basses:  f D2/w Bb1/w F1/w C2/w D2/w G1/w Bb1/w A1/w
+  choir:   mp ~/w ~/w ~/w ~/w [D4 A4]/w [D4 Bb4]/w [F4 D5]/w [E4 C#5]/w
+  timp:    (D2/q> ~/h D2/e D2/e)*3 (C2/q> ~/h C2/e C2/e) (D2/q> ~/h D2/e D2/e)*3 (A2/e)*8
+  perc kick2: X--------------- X--------------- X--------------- X-------X-X-X-X- X--------------- X--------------- X--------------- X-x-x-x-X-X-X-X-
+  perc crash: x--------------- ---------------- ---------------- ---------------- x--------------- ---------------- ---------------- ----------------
+}
+
+section finale {
+  pad:     ff Dm@3/w Bb@2/w Gm@3/w A@2/w Dm@3/w
+  violins: ff Dm@4/w Bb@3/w Gm@3/w A@3/w [D4 A4 D5]/w
+  violas:  ff [D3 A3]/w [D3 F3]/w [D3 G3]/w [C#3 E3]/w [D3 A3]/w
+  horns:   ff A4/h. G4/q | F4/h D4/h | Bb4/h A4/q G4/q | A4/w | D5/w
+  trumpet: f A4/h. G4/q | F4/h D4/h | Bb4/h A4/q G4/q | A4/w | D5/w
+  choir:   f [D4 A4 D5]/w [D4 F4 Bb4]/w [D4 G4 Bb4]/w [C#4 E4 A4]/w [D4 A4 D5]/w
+  celli:   ff D3/w Bb2/w G2/w A2/w D2/w
+  basses:  ff D2/w Bb1/w G1/w A1/w D2/w
+  timp:    (D2/s)*16 (F2/s)*16 (G2/s)*16 (A2/s)*16 D2/w>
+  perc crash: X--------------- ---------------- ---------------- ---------------- X---------------
+  cue tempo 84 -> 66
+  cue all fade 1.0 -> 0.85
+}
+
+arrange intro build theme finale

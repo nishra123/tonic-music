@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tonic-music"
+dynamic = ["version"]
+description = "Write music as code: Python scripts or .ton files -> MIDI -> mixed, mastered WAV/FLAC/MP3"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "nishra123" }]
+requires-python = ">=3.10"
+dependencies = ["mido>=1.3", "platformdirs>=3"]
+keywords = ["music", "midi", "composition", "synthesis", "soundfont", "audio", "live-coding", "raga"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Topic :: Multimedia :: Sound/Audio :: MIDI",
+    "Topic :: Multimedia :: Sound/Audio :: Sound Synthesis",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/nishra123/tonic-music"
+Documentation = "https://nishra123.github.io/tonic-music/"
+Source = "https://github.com/nishra123/tonic-music"
+Issues = "https://github.com/nishra123/tonic-music/issues"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+docs = ["mkdocs-material>=9"]
+
+[project.scripts]
+tonic = "tonicmusic.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "tonicmusic.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tonicmusic = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B"]
+# E741/E731: short names and lambdas in tables; B904: user-facing errors hide the internal traceback on purpose
+ignore = ["E741", "E731", "B023", "B904", "B905"]

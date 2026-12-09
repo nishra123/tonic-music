@@ -1,0 +1,39 @@
+Tonic (tonic-music)
+Copyright 2026 nishra123
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Tonic's own code includes everything in src/tonicmusic/, including the synthesized tabla
+(tabla_synth.py), which is made entirely in code and contains no recorded samples.
+
+-------------------------------------------------------------------------------
+Third-party sounds and programs
+
+None of the following is included in the tonic-music package. `tonic setup` downloads them on
+request, at pinned versions, and installs each one's licence file next to it. Each keeps its own
+licence; Tonic's Apache-2.0 licence does not apply to them.
+
+GeneralUser GS 2.0.3 (SoundFont)
+  Copyright S. Christian Collins
+  GeneralUser GS License v2.0: free to use for music, private or commercial, and in software.
+  https://www.schristiancollins.com/generaluser.php
+
+MuseScore General 0.2 (SoundFont)
+  MIT License
+  https://musescore.org/en/handbook/3/soundfonts-and-sfz-files
+
+VSCO 2 Community Edition (sampled orchestra, SFZ)
+  Versilian Studios, CC0 1.0 (public domain dedication)
+  https://vis.versilstudios.net/vsco-community.html
+
+sfizz 1.2.3 (SFZ renderer, Windows build)
+  Copyright sfizz contributors, BSD 2-Clause License
+  https://sfz.tools/sfizz/
+
+Programs Tonic runs but never downloads or ships (installed by the user):
+  FluidSynth (LGPL-2.1)  https://www.fluidsynth.org/
+  FFmpeg (LGPL-2.1 / GPL, depending on the build)  https://ffmpeg.org/
+
+Python dependencies (installed by pip):
+  mido (MIT)  https://github.com/mido/mido
+  platformdirs (MIT)  https://github.com/tox-dev/platformdirs

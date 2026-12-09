@@ -1,0 +1,63 @@
+# Monsoon Over Yaman - sitar, bansuri, santoor, tanpura and tabla in Raga Yaman (Sa = C)
+title "Monsoon Over Yaman"
+tempo 84
+time 4/4
+humanize 0.35
+master warm
+
+instrument sitar   sitar     vol 0.85 pan -0.25 reverb 0.35
+instrument bansuri bansuri   vol 0.72 pan 0.25  reverb 0.55
+instrument santoor santoor   vol 0.55 pan 0.4   reverb 0.45
+instrument tanpura sitar     vol 0.42 pan 0.1   reverb 0.6  octave -1
+instrument drone   harmonium vol 0.30           reverb 0.6
+instrument tabla   drums     vol 0.85 pan -0.05 reverb 0.2
+
+let teental = dha/q dhin dhin dha | dha dhin dhin dha | dha tin tin ta | ta dhin dhin dha
+let tanpura = (G4/q C5 C5 C4)*4
+let drone   = ([C3 G3]/w)*4
+
+section alap {
+  tempo 70
+  drone:   $drone
+  tanpura: $tanpura
+  sitar:   p B3/h C4~D4/h | E4/q. D4/e E4~F#4/h | G4/h F#4/q E4/q | D4~E4/h C4/h
+  cue all fade 0.35 -> 1.0
+}
+
+section gat {
+  tempo 84
+  tabla:   $teental
+  tanpura: $tanpura
+  drone:   $drone
+  sitar:   mf E4/e F#4 G4 A4 G4/q E4/q | D4/e E4 F#4 E4 D4/q C4/q | B3/e C4 D4 E4 F#4/q> G4/q | A4/e G4 F#4 E4 D4~E4/h
+  santoor: ~/w | ~/w | (E5/s G5 A5 B5)*4 | (A5/s G5 F#5 E5)*2 D5/h
+}
+
+section theme {
+  tabla:   $teental
+  tanpura: $tanpura
+  drone:   $drone
+  bansuri: f G5/h A5/q B5/q | C6/h. B5/q | A5/q G5/q F#5~G5/h | E5/w
+  sitar:   pp (C4/e' G4' C5' G4')*8
+}
+
+section jhala {
+  cue tempo 88 -> 104
+  tabla:   (dha/e dhin dhin dha)*8
+  tanpura: $tanpura
+  drone:   $drone
+  sitar:   f (C5/s C5 G4 C5)*8 (E5/s E5 B4 E5)*4 (D5/s D5 A4 D5)*4
+  santoor: mp (C6/e G5 E5 G5)*8
+  bansuri: ff G5/w | A5/h G5/h | F#5/w | G5/w
+}
+
+section outro {
+  tempo 72
+  drone:   [C3 G3]/w [C3 G3 C4]/w
+  tanpura: (G4/q C5 C5 C4)*2
+  sitar:   mp E4/h D4~E4/h | C4/w
+  bansuri: p ~/h G5/h | C5/w
+  cue all fade 1.0 -> 0.3
+}
+
+arrange alap gat*2 theme jhala outro

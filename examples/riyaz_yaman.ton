@@ -1,0 +1,42 @@
+# Riyaz in Raga Yaman, Teental - tanpura, harmonium lehra, swarmandal, tabla and a sitar line in sargam
+title "Yaman Riyaz"
+sa C# +0              # tonic (add +12 / -8 for cents)
+raga yaman
+taal teental          # 16 matras; 1 beat = 1 matra
+tempo madhya          # laya name or BPM (madhya = 90)
+humanize 0.25
+master warm
+
+instrument tanpura    tanpura    vol 0.55 pan -0.25 reverb 0.55 octave -1 tuning pa pluck 1.1
+instrument harmonium  harmonium  vol 0.55 pan 0.2   reverb 0.35
+instrument swarmandal swarmandal vol 0.45 pan 0.35  reverb 0.6
+instrument tabla      tabla      vol 0.9            reverb 0.15
+instrument sitar      sitar      vol 0.8  pan -0.1  reverb 0.35
+
+section alaap {
+  tempo vilambit
+  cycles 1
+  tanpura:    drone
+  swarmandal: strum
+  sitar:      p N,/h R~G/h G/q M/q G/h | R/h S/h ~/w | N,/q D,/q N,/h R/h G/h | M/q G/q R/q S/q S/w
+}
+
+section sthayi {
+  tempo madhya
+  tanpura:    drone
+  harmonium:  lehra
+  swarmandal: strum
+  tabla:      theka*3 tihai
+  sitar:      mf (N,/q R G M | D N S^/h | N/q D P/h | M/q G R S)*4
+  accelerate 3 max 120
+}
+
+section drut {
+  tempo 140
+  tanpura:    drone
+  harmonium:  lehra
+  tabla:      theka:dugun*3 tihai
+  sitar:      f (G/e M D N S^ N D P M G R S N, R G/q)*8
+}
+
+arrange alaap sthayi drut

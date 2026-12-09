@@ -1,0 +1,61 @@
+site_name: Tonic
+site_description: Write music as code - Python scripts or .ton files to mixed, mastered WAV / FLAC / MP3
+site_url: https://nishra123.github.io/tonic-music/
+repo_url: https://github.com/nishra123/tonic-music
+repo_name: nishra123/tonic-music
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - scheme: default
+      primary: deep purple
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - scheme: slate
+      primary: deep purple
+      toggle: { icon: material/weather-sunny, name: Light mode }
+
+markdown_extensions:
+  - tables
+  - admonition
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Home: README.md
+  - Guide:
+      - 1. Getting started: 01-getting-started.md
+      - 2. Notes and rhythm: 02-notes-and-rhythm.md
+      - 3. Chords and harmony: 03-chords-and-harmony.md
+      - 4. Song structure: 04-song-structure.md
+      - 5. Playing instruments: 05-playing-instruments.md
+      - 6. Mixing and export: 06-mixing-and-export.md
+      - 7. Indian classical: 07-indian-classical.md
+      - 8. Sound libraries: 08-sound-libraries.md
+      - 9. Cookbook: 09-cookbook.md
+      - 10. Troubleshooting: 10-troubleshooting.md
+  - Instruments:
+      - All instruments: instruments/README.md
+      - Drums and grooves: instruments/drums.md
+      - Keyboards: instruments/keyboards.md
+      - Mallets: instruments/mallets.md
+      - Organs: instruments/organs.md
+      - Guitars: instruments/guitars.md
+      - Bass: instruments/bass.md
+      - Strings: instruments/strings.md
+      - Brass: instruments/brass.md
+      - Woodwinds: instruments/woodwinds.md
+      - Voices: instruments/voices.md
+      - Synth leads: instruments/synth_leads.md
+      - Synth pads: instruments/synth_pads.md
+      - World: instruments/world.md
+      - Percussion: instruments/percussion.md
+      - Effects: instruments/fx.md
+  - API reference: reference.md

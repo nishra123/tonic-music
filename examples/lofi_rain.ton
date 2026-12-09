@@ -1,0 +1,50 @@
+# Lofi Rain - Rhodes, bass, brushed drums and a pad, with 16th swing
+title "Lofi Rain"
+tempo 78
+swing 0.55 16
+humanize 0.45
+master lofi
+
+instrument keys  rhodes        vol 0.72 pan -0.15 reverb 0.35 chorus 0.35
+instrument bass  fingered_bass vol 0.85 reverb 0.05
+instrument pad   warm_pad      vol 0.30 reverb 0.7
+instrument rain  rain          vol 0.25 reverb 0.3
+instrument beat  drums:room    vol 0.80 reverb 0.12
+
+let chords = Fmaj7@3/w | Em7@3/w | Dm9@3/w | G7sus4@3/h G7@3/h
+let bassline = F2/q. F2/e ~/q A2/q | E2/q. E2/e ~/q G2/q | D2/q. D2/e ~/q F2/q | G2/q. G2/e B2/q D3/q
+
+section intro {
+  keys: mp $chords
+  rain: C4/16b
+  cue keys fade 0.3 -> 1.0
+}
+
+section loop {
+  keys: mp $chords
+  bass: mf $bassline
+  pad:  [F3 C4]/w [E3 B3]/w [D3 A3]/w [G3 D4]/w
+  rain: C4/16b
+  beat kick:  x-----x---x----- x-----x-x------- x-----x---x----- x-----x-x-----x-
+  beat snare: ----x-------x--- ----x-------x--- ----x-------x--- ----x-------x-o-
+  beat hat:   x-o-x-o-x-o-x-o- x-o-x-o-x-o-x-o- x-o-x-o-x-o-x-o- x-o-x-o-x-xox-o-
+}
+
+section melody {
+  keys: mp $chords
+  bass: mf $bassline
+  pad:  [F3 C4]/w [E3 B3]/w [D3 A3]/w [G3 D4]/w
+  lead: ~/e A4/e C5 E5 D5/q C5/q | B4/h. G4/q | A4/e C5 D5 F5 E5/q D5/q | D5/h ~/h
+  beat kick:  x-----x---x----- x-----x-x------- x-----x---x----- x-----x-x-----x-
+  beat snare: ----x-------x--- ----x-------x--- ----x-------x--- ----x-------xxxx
+  beat hat:   x-o-x-o-x-o-x-o- x-o-x-o-x-o-x-o- x-o-x-o-x-o-x-o- x-o-x-o-x-xox-o-
+}
+
+section outro {
+  keys: p Fmaj7@3/w | Fmaj7@3/w
+  cue all fade 1.0 -> 0.0
+}
+
+instrument lead vibraphone vol 0.6 pan 0.25 reverb 0.45
+
+arrange intro loop melody loop melody outro
