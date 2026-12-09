@@ -10,7 +10,7 @@
 The public API is what `from tonicmusic import *` gives: Song, chord, MusicError, about, find_instruments
 and GROOVES. Everything else (the .ton engine in tonicmusic.engine) may change between versions.
 """
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 
 from .api import GROOVES, MusicError, Song, about, chord, find_instruments  # noqa: E402
 

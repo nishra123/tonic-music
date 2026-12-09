@@ -30,6 +30,7 @@ markdown_extensions:
 
 nav:
   - Home: README.md
+  - Playground (try it in your browser): https://nishra123.github.io/tonic-music/playground/
   - Guide:
       - 1. Getting started: 01-getting-started.md
       - 2. Notes and rhythm: 02-notes-and-rhythm.md

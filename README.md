@@ -5,7 +5,12 @@ song.ton → parser → MIDI (.mid) ─┬─ FluidSynth + .sf2 libraries ─┐
                                  └─ sfizz + .sfz (VSCO orchestra) ┴→ stem mix → mastering → WAV · MP3 · MP4
 ```
 
+**Try it without installing anything:** the [playground](https://nishra123.github.io/tonic-music/playground/)
+runs Tonic in your browser. Pick a style and a mood or describe a song in words, get a starter song as code, change
+it and hear it at once. Your code never leaves your computer.
+
 ```powershell
+tonic new "sad lo-fi with piano and rain, 30 seconds"   # a starter song from plain words, as song code
 tonic render examples\monsoon_raga.ton            # .mid + .wav + .mp3 into examples\out
 tonic render song.ton -o out --video              # also an MP4 with a spectrum visual
 tonic render song.ton --section chorus            # one section only

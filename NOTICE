@@ -37,3 +37,9 @@ Programs Tonic runs but never downloads or ships (installed by the user):
 Python dependencies (installed by pip):
   mido (MIT)  https://github.com/mido/mido
   platformdirs (MIT)  https://github.com/tox-dev/platformdirs
+
+The playground web page (docs/playground) also ships, bundled in docs/playground/vendor:
+  SpessaSynth core 4.4.16 (SoundFont synthesizer)  Apache-2.0  https://github.com/spessasus/spessasynth_core
+    with fflate 0.8.3 (MIT) and stb-vorbis 0.0.8 (Apache-2.0)
+  CodeMirror 6 (code editor: codemirror, @codemirror/*)  MIT  https://codemirror.net/
+and loads Pyodide 314.0.8 (MPL-2.0, https://pyodide.org) from the jsDelivr CDN.

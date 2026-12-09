@@ -14,3 +14,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.pyc
+docs/playground/*.whl
+docs/playground/*.sf2
+docs/playground/assets.json
+.claude/

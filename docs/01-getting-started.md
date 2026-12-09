@@ -23,6 +23,19 @@ tonic doctor
 
 In Python the package is called `tonicmusic` (`from tonicmusic import *`); the command is `tonic`.
 
+## No install: the playground
+
+The [playground](https://nishra123.github.io/tonic-music/playground/) runs Tonic inside your browser (Python
+through Pyodide, the same GeneralUser GS sounds). Choose a style and a mood, or describe a song in words, and it
+writes a starter song you can edit; it plays again as you type. Nothing you write is sent anywhere.
+
+The same starter songs come from the command line:
+
+```powershell
+tonic new "calm jazz with saxophone, 45 seconds"      # writes calm_jazz.py and says what it understood
+tonic new "energetic rock, 140 bpm" --render          # and renders it
+```
+
 ## Your first song
 
 Make a file `my_song.py`:

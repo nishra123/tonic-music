@@ -1553,6 +1553,11 @@ def main(argv=None):
     st.add_argument("--pack", action="append", default=[], help="one pack by name (generaluser, vsco, ...)")
     st.add_argument("--from", dest="from_dir", help="copy matching files from this folder instead of downloading")
     st.add_argument("--list", action="store_true", help="show the packs and exit")
+    nw = sub.add_parser("new", help='write a starter song from plain words: tonic new "sad lo-fi with piano"')
+    nw.add_argument("words", nargs="+", help="what you want, e.g. calm jazz with saxophone, 30 seconds")
+    nw.add_argument("-o", "--out", help="file to write (default: a name from the song's title)")
+    nw.add_argument("--seed", type=int, default=1, help="another number gives another melody")
+    nw.add_argument("--render", action="store_true", help="also render it")
     dr = sub.add_parser("doctor", help="check FluidSynth, ffmpeg, sfizz and the installed sounds")
     dr.add_argument("--verify", action="store_true", help="also checksum every installed sound file (slower)")
     lb = sub.add_parser("libraries", help="list installed sound libraries, or one library's instruments")
@@ -1561,6 +1566,20 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     try:
+        if a.cmd == "new":
+            from .prompt import read
+            from .compose import make
+            choices = read(" ".join(a.words))
+            choices.seed = a.seed
+            code = make(choices)
+            path = a.out or re.sub(r"\W+", "_", (choices.title or code.splitlines()[0][2:]).lower()).strip("_") + ".py"
+            if os.path.exists(path):
+                raise TonicError(f"{path} already exists; choose another name with -o")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(code)
+            print("  understood: " + "; ".join(choices.notes))
+            print(f"  wrote   {path}    (edit it, then:  tonic render {path})")
+            return main(["render", path]) if a.render else 0
         if a.cmd in ("setup", "doctor"):
             from . import assets
             try:

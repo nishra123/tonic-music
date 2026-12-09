@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonic playground: write music in Python, hear it in your browser</title>
+<meta name="description" content="Write music with Tonic, a Python library as easy as Python itself, and hear it instantly. Runs entirely in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../">Tonic <span>playground</span></a>
+  <button id="newBtn" class="ghost" title="Start a new song from a few choices">New song</button>
+  <form id="askForm" class="ask" autocomplete="off">
+    <input id="askInput" type="text" placeholder="Describe a song: “sad lo-fi with piano and rain, 30 seconds”" aria-label="Describe a song">
+    <button type="submit">Make it</button>
+  </form>
+  <nav class="links">
+    <a href="../01-getting-started/" target="_blank" rel="noopener">Guide</a>
+    <a href="../reference/" target="_blank" rel="noopener">Reference</a>
+    <a href="https://github.com/nishra123/tonic-music" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="code-pane">
+    <div class="bar">
+      <button id="runBtn" class="run" disabled title="Ctrl+Enter">▶ Run</button>
+      <label class="toggle" title="Play again a moment after you stop typing"><input id="autoRun" type="checkbox" checked> Auto-run</label>
+      <span id="understood" class="understood"></span>
+      <span class="spacer"></span>
+      <button id="shareBtn" class="ghost" title="Copy a link with this code in it">Share link</button>
+    </div>
+    <div id="editor" class="editor"></div>
+  </section>
+
+  <section class="out-pane">
+    <div id="status" class="status"><div class="msg">Starting…</div><div class="meter"><i></i></div></div>
+    <div id="error" class="error" hidden></div>
+    <div id="player" class="player" hidden>
+      <h2 id="songTitle"></h2>
+      <audio id="audio" controls></audio>
+      <div id="timeline" class="timeline"></div>
+      <div id="facts" class="facts"></div>
+      <div class="downloads">
+        <a id="dlWav" class="button" download>Download WAV</a>
+        <a id="dlMid" class="button ghost" download>MIDI</a>
+        <a id="dlPy" class="button ghost" download="song.py">song.py</a>
+      </div>
+      <details><summary>Instruments</summary><ul id="instruments" class="instruments"></ul></details>
+    </div>
+    <details id="logBox" class="log" hidden><summary>Messages from Tonic</summary><pre id="log"></pre></details>
+    <div class="tips">
+      <h3>Tips</h3>
+      <ul>
+        <li><b>Ctrl+Enter</b> plays your song. With Auto-run on, it plays again after you stop typing.</li>
+        <li>Change an instrument: <code>song.instrument("violin")</code>. All 128 General MIDI sounds, drum kits and a tuned tabla are here.</li>
+        <li>Notes: <code>"C4 E4 G4"</code>, rests: <code>.rest(1)</code>, chords: <code>.chord("Am", beats=4)</code>, drums: <code>drums.groove("rock")</code>.</li>
+        <li>Your code stays on your computer: Python and the synthesizer run inside this page.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<dialog id="wizard" class="wizard">
+  <form method="dialog" id="wizForm">
+    <h2>What would you like to make?</h2>
+    <p class="sub">Pick a few things and Tonic writes a starter song you can change line by line.</p>
+    <fieldset><legend>Style</legend><div class="chips" id="wStyle"></div></fieldset>
+    <fieldset><legend>Mood</legend><div class="chips" id="wMood"></div></fieldset>
+    <div class="row">
+      <label>Length <output id="wSecsOut">30 s</output><input id="wSecs" type="range" min="10" max="120" step="5" value="30"></label>
+      <label>Tempo <output id="wTempoOut">style's own</output><input id="wTempo" type="range" min="0" max="180" step="2" value="0"></label>
+    </div>
+    <div class="row">
+      <label>Lead instrument<select id="wLead"></select></label>
+      <label class="check"><input id="wDrums" type="checkbox" checked> Drums / tabla</label>
+    </div>
+    <p class="or">or describe it in your own words</p>
+    <input id="wPrompt" type="text" placeholder="e.g. calm jazz with saxophone, 45 seconds">
+    <div class="actions">
+      <button value="cancel" class="ghost" formnovalidate>Keep my code</button>
+      <button id="wGo" value="go" class="run">Make my starter song</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
