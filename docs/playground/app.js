@@ -154,8 +154,117 @@ async function fromPrompt(text) {
     setCode(r.code);
     runNow();
     $("understood").textContent = "Understood: " + r.notes.join(" · ");
+    if ($("aiOn").checked) await aiApply(text, r.code, "starter");
   });
 }
+
+// ---------- the AI (optional): a small model inside this page changes songs from plain words.
+// It always starts from a working song, Tonic checks every answer, and a refused answer goes back with the error.
+// Measured on 20 requests (tools/ai_eval): the small model served 13, the larger 15, the keyword reader alone 9.
+const AI_MODELS = {
+  small: { id: "onnx-community/Qwen3.5-0.8B-Text-ONNX", mb: 490, label: "Qwen3.5 0.8B" },
+  large: { id: "onnx-community/Qwen2.5-Coder-1.5B-Instruct", mb: 1350, label: "Qwen2.5-Coder 1.5B" },
+};
+const aiSize = () => AI_MODELS[$("aiSize").value] ? $("aiSize").value : "small";
+const aiModel = () => new URLSearchParams(location.search).get("ai") ?? AI_MODELS[aiSize()].id;
+const AI_TRIES = 3;
+const aiMaxTokens = code => Math.round(code.length / 3.2 * 1.4) + 400;     // same as tonicmusic.ai.max_tokens
+let aiWorker = null, aiReady = null, aiOnToken = null, aiBusy = false, aiNext = 1;
+const aiWait = new Map();
+const mb = b => (b / 1e6).toFixed(0);
+function startAI() {
+  if (aiReady) return aiReady;
+  aiWorker = new Worker(new URL("./ai-worker.js", import.meta.url), { type: "module" });
+  aiReady = new Promise((res, rej) => {
+    aiWorker.onmessage = ({ data }) => {
+      if (data.type === "progress")
+        showStatus(`Downloading the AI: ${mb(data.loaded)} of ${mb(data.total)} MB (only once)`, data.loaded / data.total);
+      else if (data.type === "loaded") res(data);
+      else if (data.type === "token") aiOnToken?.(data.text);
+      else if (data.type === "reply") { aiWait.get(data.id)?.res(data); aiWait.delete(data.id); }
+      else if (data.type === "error") {
+        if (aiWait.has(data.id)) { aiWait.get(data.id).rej(new Error(data.error)); aiWait.delete(data.id); }
+        else { aiReady = null; rej(new Error(data.error)); }
+      }
+    };
+  });
+  aiWorker.postMessage({ type: "load", model: aiModel() });
+  return aiReady;
+}
+const aiGenerate = (messages, max_new_tokens) => new Promise((res, rej) => {
+  const id = aiNext++; aiWait.set(id, { res, rej }); aiWorker.postMessage({ type: "generate", id, messages, max_new_tokens });
+});
+
+async function aiApply(request, code, what) {
+  if (aiBusy) return;
+  aiBusy = true; setAiButtons();
+  try {
+    const info = await startAI();
+    let { messages } = await post({ type: "ai_messages", request, code });
+    const total = code.split("\n").length;
+    let error = null;
+    for (let i = 0; i < AI_TRIES; i++) {
+      let text = "";
+      aiOnToken = t => {
+        text += t;
+        const n = text.split("\n").length;
+        showStatus(`The AI is ${i ? "fixing its version" : "changing the " + (what === "starter" ? "starter song" : "song")}… ` +
+          `line ${n} of about ${total}${info.device === "wasm" ? " (no WebGPU here: this is slow)" : ""}`, Math.min(0.97, n / total));
+      };
+      const rep = await aiGenerate(messages, aiMaxTokens(code));
+      const j = await post({ type: "ai_check", reply: rep.text });
+      if (j.ok) {
+        autoplayNext = true;
+        setCode(j.code);
+        runNow();
+        $("understood").textContent = `The AI changed the ${what === "starter" ? "starter song" : "song"}` +
+          `${i ? ` (fixed itself ${i}×)` : ""}. Ctrl+Z undoes it.`;
+        return;
+      }
+      error = j.line ? `line ${j.line}: ${j.error}` : j.error;
+      messages = [...messages, ...j.retry];
+    }
+    showStatus(`The AI's version did not work (${error}). Your song is unchanged.`, null);
+  } catch (e) {
+    showStatus(`The AI could not run here: ${e.message}`, null);
+  } finally {
+    aiOnToken = null; aiBusy = false; setAiButtons();
+  }
+}
+function setAiButtons() {
+  const on = $("aiOn").checked;
+  $("changeBtn").hidden = !on;
+  $("aiSize").hidden = !on;
+  $("aiSize").disabled = aiBusy;
+  $("changeBtn").disabled = aiBusy;
+  $("askBtn").disabled = aiBusy;
+}
+$("aiOn").checked = localStorage.getItem("tonic-ai") === "on";
+$("aiSize").value = localStorage.getItem("tonic-ai-size") ?? "small";
+$("aiSize").onchange = () => {
+  localStorage.setItem("tonic-ai-size", $("aiSize").value);
+  if (aiWorker) { aiWorker.terminate(); aiWorker = null; aiReady = null; }
+  const m = AI_MODELS[aiSize()];
+  showStatus(`AI: ${m.label} (about ${m.mb} MB, downloaded once when you first use it).`, null);
+};
+$("aiOn").onchange = () => {
+  if ($("aiOn").checked && !localStorage.getItem("tonic-ai-ok")) {
+    const m = AI_MODELS[aiSize()];
+    const yes = confirm(`Turn on the AI?\n\nIt is a small model (${m.label}) that runs inside this page. ` +
+      `It downloads about ${m.mb} MB once and is fastest with a graphics card. Nothing you type is sent anywhere.`);
+    if (!yes) { $("aiOn").checked = false; return; }
+    localStorage.setItem("tonic-ai-ok", "1");
+  }
+  localStorage.setItem("tonic-ai", $("aiOn").checked ? "on" : "off");
+  setAiButtons();
+  if ($("aiOn").checked) startAI().then(() => showStatus("The AI is ready.", null), () => {});
+};
+$("changeBtn").onclick = () => {
+  const t = $("askInput").value.trim();
+  if (!t) { $("askInput").focus(); return; }
+  whenReady(() => aiApply(t, getCode(), "song"));
+};
+setAiButtons();
 async function fromChoices(choices) {
   whenReady(async () => {
     const r = await post({ type: "compose", choices });

@@ -12,8 +12,14 @@
   <a class="brand" href="../">Tonic <span>playground</span></a>
   <button id="newBtn" class="ghost" title="Start a new song from a few choices">New song</button>
   <form id="askForm" class="ask" autocomplete="off">
-    <input id="askInput" type="text" placeholder="Describe a song: “sad lo-fi with piano and rain, 30 seconds”" aria-label="Describe a song">
-    <button type="submit">Make it</button>
+    <input id="askInput" type="text" placeholder="Describe a song, or with AI on a change: “add a flute melody in the chorus”" aria-label="Describe a song">
+    <button id="askBtn" type="submit" title="A new starter song from your words">Make it</button>
+    <button id="changeBtn" type="button" class="ghost" title="The AI changes the song in the editor" hidden>Change my song</button>
+    <label class="toggle" title="A small AI model in this page turns your words into code"><input id="aiOn" type="checkbox"> AI</label>
+    <select id="aiSize" title="Which AI model" aria-label="AI model size" hidden>
+      <option value="small">small (0.5 GB)</option>
+      <option value="large">more accurate (1.3 GB)</option>
+    </select>
   </form>
   <nav class="links">
     <a href="../01-getting-started/" target="_blank" rel="noopener">Guide</a>

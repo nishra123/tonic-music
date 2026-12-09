@@ -54,3 +54,38 @@ def test_build_reports_the_line_of_a_mistake():
     assert not r["ok"] and r["line"] == 4
     r = web.build('from tonicmusic import *\nsong = Song("x"\n')
     assert not r["ok"] and r["line"] in (2, 3)
+
+
+# ---- the playground AI's plumbing (no model needed)
+from tonicmusic import ai  # noqa: E402
+
+
+def test_extract_code_takes_the_fenced_song():
+    reply = "Here you go:\n```python\nfrom tonicmusic import *\nsong = Song('x')\n```\nEnjoy!"
+    code = ai.extract_code(reply)
+    assert code.startswith("from tonicmusic import *") and code.rstrip().endswith("song.render()")
+    assert "Enjoy" not in code
+
+
+def test_extract_code_without_fence_or_import():
+    code = ai.extract_code("song = Song('x')\n")
+    assert code.startswith("from tonicmusic import *")
+
+
+def test_messages_and_retry_shape():
+    m = ai.messages("make it slower", "from tonicmusic import *\n")
+    assert [x["role"] for x in m] == ["system", "user"] and "make it slower" in m[1]["content"]
+    r = ai.retry("reply", 4, "'H4' is not a note")
+    assert [x["role"] for x in r] == ["assistant", "user"] and "line 4" in r[1]["content"]
+
+
+@needs_sounds
+def test_check_reply_judges_requests():
+    start = make(style="pop", mood="happy", seconds=20)
+    slower = start.replace("tempo=112", "tempo=80")
+    good = ai.check_reply(f"```python\n{slower}```", "tempo == 80", start)
+    assert good["ok"] and good["done"]
+    same = ai.check_reply(f"```python\n{start}```", "tempo == 80", start)
+    assert same["ok"] and not same["done"]
+    bad = ai.check_reply("```python\n" + start.replace('"C5', '"H5', 1) + "```")
+    assert not bad["ok"] and bad["line"] and bad["retry"]

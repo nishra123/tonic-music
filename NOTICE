@@ -43,3 +43,8 @@ The playground web page (docs/playground) also ships, bundled in docs/playground
     with fflate 0.8.3 (MIT) and stb-vorbis 0.0.8 (Apache-2.0)
   CodeMirror 6 (code editor: codemirror, @codemirror/*)  MIT  https://codemirror.net/
 and loads Pyodide 314.0.8 (MPL-2.0, https://pyodide.org) from the jsDelivr CDN.
+The playground's optional AI loads, in the visitor's browser only when switched on:
+  Transformers.js 4.3.2 (Apache-2.0, https://github.com/huggingface/transformers.js) from the jsDelivr CDN, and
+  one of these models from Hugging Face (not shipped with Tonic):
+    Qwen3.5-0.8B (Apache-2.0, Alibaba Qwen; ONNX build onnx-community/Qwen3.5-0.8B-Text-ONNX)
+    Qwen2.5-Coder-1.5B-Instruct (Apache-2.0, Alibaba Qwen; ONNX build onnx-community/Qwen2.5-Coder-1.5B-Instruct)

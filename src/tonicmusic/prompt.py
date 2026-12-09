@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 
+from . import api
 from . import catalog as C
 from . import riyaz as R
 from .compose import AMBIENCE, MOODS, NAMES, STYLE_LABEL, STYLES, Choices
@@ -21,26 +22,30 @@ STYLE_WORDS = {
     "edm": ["edm", "house", "techno", "dance", "club", "electronic", "trance", "rave", "dubstep"],
     "hiphop": ["hip hop", "hip-hop", "hiphop", "rap", "trap", "boom bap", "beat for rapping"],
     "jazz": ["jazz", "swing", "bebop", "smooth jazz", "blues", "lounge"],
-    "cinematic": ["cinematic", "orchestral", "orchestra", "epic", "film", "movie", "trailer", "soundtrack",
+    "cinematic": ["march", "marching", "military", "cinematic", "orchestral", "orchestra", "epic", "film", "movie", "trailer", "soundtrack",
                   "score", "symphonic"],
     "ambient": ["ambient", "meditation", "sleep", "relaxing", "relaxation", "spa", "drone", "yoga"],
     "folk": ["folk", "acoustic", "country", "campfire", "bluegrass", "singer songwriter"],
     "indian": ["indian", "raga", "raag", "hindustani", "carnatic", "sitar", "tabla", "bollywood classical",
                "classical indian", "indian classical", "riyaz"],
-    "pop": ["pop", "radio", "catchy", "chart"],
+    "pop": ["pop", "radio", "catchy", "chart", "funk", "funky", "disco", "rnb", "r&b", "soul", "reggae", "ska",
+            "latin", "salsa"],
 }
 MOOD_WORDS = {
     "happy": ["happy", "joyful", "cheerful", "bright", "fun", "playful", "sunny", "uplifting", "positive"],
     "sad": ["sad", "melancholy", "melancholic", "lonely", "heartbreak", "emotional", "nostalgic", "rainy day",
             "crying", "sorrow"],
     "calm": ["calm", "peaceful", "chill", "relaxed", "soft", "gentle", "quiet", "soothing", "dreamy", "slow"],
-    "energetic": ["energetic", "upbeat", "powerful", "intense", "driving", "fast", "hype", "workout", "party",
+    "energetic": ["funky", "groovy", "energetic", "upbeat", "powerful", "intense", "driving", "fast", "hype", "workout", "party",
                   "aggressive", "heroic"],
     "dark": ["dark", "scary", "spooky", "horror", "tense", "mysterious", "suspense", "sinister", "ominous"],
     "romantic": ["romantic", "love", "tender", "warm", "wedding", "valentine"],
 }
 # everyday instrument words -> catalog names
 INSTRUMENT_WORDS = {
+    "slap bass": "slap_bass_1", "bass guitar": "fingered_bass", "synth bass": "synth_bass_1",
+    "brass section": "brass_section", "brass": "brass_section", "horns": "french_horn", "strings section": "strings",
+    "double bass": "acoustic_bass", "upright bass": "acoustic_bass",
     "piano": "acoustic_grand", "grand piano": "acoustic_grand", "keys": "electric_piano_1",
     "rhodes": "electric_piano_1", "electric piano": "electric_piano_1", "organ": "drawbar_organ",
     "guitar": None, "acoustic guitar": "steel_guitar", "electric guitar": "overdrive_guitar",
@@ -145,25 +150,33 @@ def read(prompt: str) -> Choices:
         notes.append("no drums")
 
     # instruments: longest phrases first; the first named becomes the lead, a guitar/piano may take the chords
+    phrases = {}                                         # every way to name an instrument, longest first
+    for e in C.CATALOG_LIST:                             # exact catalog names ("alto sax", "nylon guitar")
+        if len(e.name) > 3 and e.family != "fx":
+            phrases[e.name.replace("_", " ")] = e.name
+    for alias, name in C.ALIAS_OF.items():               # catalog aliases ("rhodes", ...)
+        phrases[alias.replace("_", " ")] = name
+    phrases.update(INSTRUMENT_WORDS)                     # everyday words win
     found = []
     taken = t
-    for phrase in sorted(INSTRUMENT_WORDS, key=len, reverse=True):
+    for phrase in sorted(phrases, key=len, reverse=True):
         if _has(taken, phrase):
-            name = INSTRUMENT_WORDS[phrase] or LEAD_STYLES.get(c.style, "clean_guitar")
-            pos = taken.find(phrase)
-            found.append((pos, name))
-            taken = taken.replace(phrase, " " * len(phrase))
-    for name in C.ALIAS_OF:                              # catalog aliases ("rhodes", ...)
-        if _has(taken, name.replace("_", " ")):
-            found.append((taken.find(name.replace("_", " ")), C.ALIAS_OF[name]))
-    for e in C.CATALOG_LIST:                             # exact catalog names ("alto_sax", "tubular bells")
-        if len(e.name) > 3 and _has(taken, e.name.replace("_", " ")) and e.family not in ("fx",):
-            found.append((taken.find(e.name.replace("_", " ")), e.name))
+            name = phrases[phrase] or LEAD_STYLES.get(c.style, "clean_guitar")
+            m = re.search(r"(?<![a-z])" + re.escape(phrase) + r"(?:s|es)?(?![a-z])", taken)
+            found.append((m.start(), name))
+            taken = taken[:m.start()] + " " * (m.end() - m.start()) + taken[m.end():]
     found = [n for _, n in sorted(found)]
     seen = []
     for n in found:
         if n not in seen:
             seen.append(n)
+    BASS = {e.name for e in C.CATALOG_LIST if e.family == "bass"} | {"contrabass"}
+    if c.style != "indian":
+        basses = [n for n in seen if n in BASS]
+        if basses:
+            c.bass = basses[0]
+            notes.append(f"bass {c.bass}")
+        seen = [n for n in seen if n not in BASS]
     if seen:
         chordy = {"acoustic_grand", "electric_piano_1", "steel_guitar", "nylon_guitar", "drawbar_organ",
                   "strings", "warm_pad", "ukulele", "harp", "distortion_guitar"}
@@ -183,6 +196,14 @@ def read(prompt: str) -> Choices:
             notes.append(f"lead {c.lead}")
         if c.chords:
             notes.append(f"chords {c.chords}")
+        c.extra = [n for n in seen if n not in (c.lead, c.chords)][:2]
+        if c.extra:
+            notes.append("also " + ", ".join(c.extra))
+    groove_words = {g.replace("_", " "): g for g in api.GROOVES if g not in ("waltz", "jazz", "lofi", "pop", "rock")}
+    g = _first(t, {v: [k] for k, v in groove_words.items()})
+    if g and c.style != "indian":
+        c.groove = g
+        notes.append(f"groove {g}")
 
     by_sound: dict = {}
     for word, sound in AMBIENCE_WORDS.items():

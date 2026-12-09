@@ -30,6 +30,14 @@ def _error(e: BaseException, log: str) -> dict:
     if isinstance(e, SyntaxError) and e.filename == SCRIPT:
         line = e.lineno
     msg = str(e) if isinstance(e, (api.MusicError, E.TonicError)) else f"{type(e).__name__}: {e}"
+    if isinstance(e, NameError) and getattr(e, "name", None) == "song":
+        msg += ' (the song starts with  song = Song("Title", tempo=100)  near the top)'
+    elif isinstance(e, AttributeError) and getattr(e, "obj", None).__class__.__name__ in ("Part", "Song"):
+        can = sorted(n for n in dir(type(e.obj)) if not n.startswith("_") and callable(getattr(type(e.obj), n)))
+        msg += f" ({type(e.obj).__name__.lower()} can: {', '.join(can)})"
+    elif isinstance(e, NameError) and getattr(e, "name", None):
+        msg += f' (make it first, near the top: {e.name} = song.instrument("...") with an instrument name)'
+
     return {"ok": False, "error": re.sub(r"^line \d+: ", "", msg), "line": line, "log": log}
 
 

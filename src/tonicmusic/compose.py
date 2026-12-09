@@ -125,6 +125,8 @@ class Choices:
     taal: str | None = None
     title: str | None = None
     seed: int = 1
+    groove: str | None = None               # a drum groove by name (march, reggae, bossa_nova, ...)
+    extra: list = field(default_factory=list)   # more instruments; they hold the chords softly
     notes: list = field(default_factory=list)   # what the prompt reader understood (for the comment header)
 
 
@@ -275,10 +277,14 @@ def _western(c: Choices) -> str:
     verse_n, chorus_n = _plan(c.seconds, bpm)
     fast = bpm >= 130 and "groove_fast" in st
     groove_a, groove_b = st.get("groove_fast" if fast else "groove", (None, None))
+    if c.groove:
+        groove_a = groove_b = c.groove
     lead = c.lead or st["lead"].get(c.mood, st["lead_default"])
     chords_inst = c.chords or st["chords"]
     bass_inst = c.bass if c.bass is not None else st["bass"]
-    has_drums = c.drums and st["kit"] is not None
+    has_drums = c.drums and (st["kit"] is not None or c.groove is not None)
+    kit = st["kit"] or ("orchestra" if c.groove == "march" else "standard")
+    extras = [x for x in c.extra if x not in (chords_inst, lead, bass_inst)][:2]
     ambience = c.ambience if c.ambience is not None else st.get("ambience")
     key_text = f"{NAMES[pc]} {'minor' if minor else 'major'}"
 
@@ -298,12 +304,14 @@ def _western(c: Choices) -> str:
         L.append(f'bass   = song.instrument("{bass_inst}", volume=0.8)')
     if st.get("pad"):
         L.append(f'pad    = song.instrument("{st["pad"]}", volume=0.35, reverb=0.6)')
+    for i, x in enumerate(extras):
+        L.append(f'extra{i + 1} = song.instrument("{x}", volume=0.45, pan={0.35 if i == 0 else -0.35})')
     if st.get("arp"):
         L.append(f'arp    = song.instrument("{st["arp"]}", volume=0.4, pan=0.3)')
     if st.get("perc") and c.drums:
         L.append(f'perc   = song.instrument("{st["perc"]}", volume=0.7)')
     if has_drums:
-        L.append(f'drums  = song.drums("{st["kit"]}")')
+        L.append(f'drums  = song.drums("{kit}")')
     if ambience:
         L.append(f'ambience = song.instrument("{AMBIENCE.get(ambience, ambience)}", volume=0.35)')
     L.append("")
@@ -354,7 +362,7 @@ def _western(c: Choices) -> str:
     if st.get("pad"):
         intro += ['pad.chord(verse_chords[0], beats=8, octave=3, loud="p")']
     if has_drums:
-        intro += [f'drums.rest(4).fill("{"build" if st["fill"] == "build" else "toms"}", beats=4)']
+        intro += [f'drums.rest(4).fill("{"build" if st.get("fill") == "build" else "toms"}", beats=4)']
     if ambience:
         intro += ['ambience.play("C4", beats=8)']
     L += ["    " + x for x in intro] + [""]
@@ -370,6 +378,8 @@ def _western(c: Choices) -> str:
             body += [f"for name in {var}:", "    pad.chord(name, beats=4, octave=4, loud=\"p\")"]
         elif st.get("pad"):
             body += [f"pad.chord({var}[0], beats=8, octave=3)", f"pad.chord({var}[2], beats=8, octave=3)"]
+        for i in range(len(extras)):
+            body += [f"for name in {var}:", f'    extra{i + 1}.chord(name, beats=4, octave=4, loud="p")']
         if st.get("arp"):
             body += [f"for name in {var}:", "    arp.arpeggio(name, beats=0.25, octave=5, times=4)"]
         if st.get("perc") and c.drums:

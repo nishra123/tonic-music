@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tonic AI measurement</title>
+<style>body{font:14px system-ui;background:#111;color:#ddd;padding:16px} td{padding:2px 8px;vertical-align:top} .DONE{color:#5be3b0} .FAIL{color:#ff7a7a} .ok{color:#ffcf6e}</style>
+</head>
+<body>
+<!-- Copy next to the playground (docs/playground) with ai-cases.json from export_cases.py, then open
+     ai-eval.html?model=onnx-community/Qwen2.5-Coder-0.5B-Instruct  (optional &only=edit1&tries=3) -->
+<h3 id="head">Starting…</h3>
+<pre id="status"></pre>
+<table id="rows"></table>
+<pre id="summary"></pre>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const model = q.get("model") ?? "onnx-community/Qwen2.5-Coder-0.5B-Instruct";
+const only = q.get("only"), maxTries = +(q.get("tries") ?? 3);
+const $ = id => document.getElementById(id);
+$("head").textContent = model;
+
+const py = new Worker("worker.js", { type: "module" });
+const lm = new Worker("ai-worker.js", { type: "module" });
+let nextId = 1;
+const pending = new Map();
+const call = (w, msg) => new Promise((res, rej) => { const id = nextId++; pending.set(id, { res, rej }); w.postMessage({ ...msg, id }); });
+const pyReady = new Promise(res => py.addEventListener("message", ({ data }) => {
+  if (data.type === "ready") res();
+  if (data.type === "status") $("status").textContent = "python: " + data.text;
+  if (data.type === "code") { pending.get(data.id)?.res(data); pending.delete(data.id); }
+}));
+const lmReady = new Promise((res, rej) => lm.addEventListener("message", ({ data }) => {
+  if (data.type === "progress") $("status").textContent = `model: ${(data.loaded / 1e6).toFixed(0)} / ${(data.total / 1e6).toFixed(0)} MB`;
+  if (data.type === "loaded") res(data);
+  if (data.type === "token") { window.tok = (window.tok ?? 0) + 1; window.lastTok = performance.now(); $("status").textContent = `streaming: ${window.tok} pieces, ${((performance.now() - window.t0) / 1000).toFixed(0)} s`; }
+  if (data.type === "reply") { pending.get(data.id)?.res(data); pending.delete(data.id); }
+  if (data.type === "error") { if (data.id) { pending.get(data.id)?.rej(new Error(data.error)); pending.delete(data.id); } else rej(new Error(data.error)); }
+}));
+lm.postMessage({ type: "load", model });
+
+const cases = (await (await fetch("ai-cases.json")).json()).filter(c => !only || c.id === only);
+await pyReady;
+const info = await lmReady;
+$("head").textContent = `${model} on ${info.device}`;
+const results = [];
+window.results = results;
+for (const c of cases) {
+  let { messages } = await call(py, { type: "ai_messages", request: c.request, code: c.start });
+  const tries = [];
+  for (let i = 0; i < maxTries; i++) {
+    $("status").textContent = `${c.id} try ${i + 1}…`;
+    let rep;
+    window.tok = 0; window.t0 = performance.now();
+    try { rep = await call(lm, { type: "generate", messages }); }
+    catch (e) { tries.push({ ok: false, error: "generation failed: " + e.message }); break; }
+    const j = await call(py, { type: "ai_check", reply: rep.text, check: c.check, start: c.start });
+    tries.push({ ok: j.ok, done: j.done, error: j.error, line: j.line, tokens: rep.tokens, seconds: rep.seconds, code: j.code });
+    if (j.ok) break;
+    messages = [...messages, ...j.retry];
+  }
+  const last = tries.at(-1), secs = tries.reduce((a, t) => a + (t.seconds || 0), 0), toks = tries.reduce((a, t) => a + (t.tokens || 0), 0);
+  const r = { id: c.id, kind: c.kind, request: c.request, ok: last.ok, done: !!last.done, attempts: tries.length, seconds: secs, tok_s: toks / secs, tries };
+  results.push(r);
+  const tag = r.done ? "DONE" : r.ok ? "ok" : "FAIL";
+  $("rows").insertAdjacentHTML("beforeend", `<tr><td>${c.id}</td><td class="${tag}">${tag}</td><td>${r.attempts}</td><td>${secs.toFixed(0)} s</td><td>${r.tok_s.toFixed(1)} tok/s</td><td>${c.request}</td><td>${last.ok ? "" : (last.error ?? "").slice(0, 120)}</td></tr>`);
+}
+const n = results.length, cnt = f => results.filter(f).length;
+const summary = { model, device: info.device, n, runs: cnt(r => r.ok), done: cnt(r => r.done),
+  done_new: cnt(r => r.done && r.kind === "new"), done_edit: cnt(r => r.done && r.kind === "edit"),
+  first_try_runs: cnt(r => r.tries[0].ok), median_seconds: results.map(r => r.seconds).sort((a, b) => a - b)[n >> 1],
+  tok_s: results.reduce((a, r) => a + r.tok_s, 0) / n };
+window.summary = summary;
+$("summary").textContent = JSON.stringify(summary, null, 1);
+$("status").textContent = "finished";
+</script>
+</body>
+</html>

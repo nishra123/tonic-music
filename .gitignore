@@ -18,3 +18,5 @@ docs/playground/*.whl
 docs/playground/*.sf2
 docs/playground/assets.json
 .claude/
+docs/playground/ai-eval.html
+docs/playground/ai-cases.json

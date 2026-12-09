@@ -1,0 +1,5 @@
+node_modules/
+.hf/
+results/
+log*.txt
+*.log

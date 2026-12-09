@@ -51,7 +51,9 @@ async function start() {
   status("Installing Tonic…", 0.85);
   await py.loadPackage("micropip");
   const micropip = py.pyimport("micropip");
-  await micropip.install([new URL(assets.wheel, location.href).href, "mido"]);
+  const wheel = new Uint8Array(await (await fetch(assets.wheel, { cache: "no-cache" })).arrayBuffer());
+  py.FS.writeFile("/tmp/" + assets.wheel, wheel);              // same name after a rebuild: never a stale copy
+  await micropip.install(["emfs:/tmp/" + assets.wheel, "mido"]);
   py.FS.mkdirTree(HOME + "/soundfonts/generaluser");
   py.FS.mkdirTree(HOME + "/cache");
   try {                                   // tuned tabla samples survive between visits (IndexedDB)
@@ -77,6 +79,14 @@ def js_build(code, section=None):
 
 def js_compose(choices_json):
     return make(Choices(**json.loads(choices_json)))
+
+from tonicmusic import ai
+
+def js_ai_messages(request, code):
+    return json.dumps(ai.messages(request, code))
+
+def js_ai_check(reply, check=None, start=None):
+    return json.dumps(ai.check_reply(reply, check, start))
 
 def js_prompt(text, seed=1):
     c = read(text)
@@ -146,6 +156,10 @@ onmessage = ({ data }) => {
       if (data.type === "run") await run(data.code, data.section);
       else if (data.type === "compose")
         say("code", { id: data.id, code: py.globals.get("js_compose")(JSON.stringify(data.choices)) });
+      else if (data.type === "ai_messages")
+        say("code", { id: data.id, messages: JSON.parse(py.globals.get("js_ai_messages")(data.request, data.code)) });
+      else if (data.type === "ai_check")
+        say("code", { id: data.id, ...JSON.parse(py.globals.get("js_ai_check")(data.reply, data.check ?? null, data.start ?? null)) });
       else if (data.type === "prompt")
         say("code", { id: data.id, ...JSON.parse(py.globals.get("js_prompt")(data.text, data.seed ?? 1)) });
     } catch (e) {
