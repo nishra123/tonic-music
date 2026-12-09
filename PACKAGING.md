@@ -22,7 +22,14 @@ to change and why. Items marked **done** are in place and tested.
   build. All green. **done**
 - Docs site: https://nishra123.github.io/tonic-music/ (mkdocs-material, deployed by `docs.yml`). **done**
 - Release workflow (`release.yml`): a `v*` tag builds, publishes to TestPyPI, then to PyPI after the owner approves
-  the `pypi` environment. Trusted publishing: no tokens. **ready; waiting on the PyPI accounts below**
+  the `pypi` environment. Trusted publishing: no tokens. **done**
+- **Released: tonic-music 0.6.0 on PyPI (https://pypi.org/project/tonic-music/) and TestPyPI, 2026-12-09.**
+  Verified: `pip install tonic-music` in a clean virtualenv, `tonic doctor`, example renders.
+
+### Next releases
+
+Bump `__version__` in `src/tonicmusic/__init__.py`, commit, then `git tag vX.Y.Z && git push origin vX.Y.Z`
+and approve the `pypi` deployment. A version on PyPI can never be replaced: fix forward with a new number.
 
 ### To publish 0.6.0 (owner's part, on the PyPI websites)
 
