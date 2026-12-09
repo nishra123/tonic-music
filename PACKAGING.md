@@ -16,8 +16,25 @@ to change and why. Items marked **done** are in place and tested.
 
 - Licence: Apache-2.0 (`LICENSE`, `NOTICE`). **done**
 
-Still to do before the first public release: steps 7, 8 and 10 (CI on three systems, docs site, publish), plus a
-GitHub repository and the `authors` / `urls` metadata.
+- Repository: https://github.com/nishra123/tonic-music (public), with authors / urls metadata. **done**
+- CI (`.github/workflows/ci.yml`): Windows, macOS, Linux x Python 3.10-3.14, real FluidSynth + ffmpeg, `tonic setup`,
+  `tonic doctor`, all tests including a real render; plus lint, generated-docs check, strict docs build, package
+  build. All green. **done**
+- Docs site: https://nishra123.github.io/tonic-music/ (mkdocs-material, deployed by `docs.yml`). **done**
+- Release workflow (`release.yml`): a `v*` tag builds, publishes to TestPyPI, then to PyPI after the owner approves
+  the `pypi` environment. Trusted publishing: no tokens. **ready; waiting on the PyPI accounts below**
+
+### To publish 0.6.0 (owner's part, on the PyPI websites)
+
+1. Create accounts on https://test.pypi.org and https://pypi.org (separate accounts; turn on 2FA).
+2. On each site: Account settings -> Publishing -> "Add a new pending publisher" -> GitHub, with
+   PyPI project name `tonic-music`, owner `nishra123`, repository `tonic-music`, workflow `release.yml`,
+   environment `testpypi` (on TestPyPI) or `pypi` (on PyPI).
+3. Push the tag: `git tag v0.6.0 && git push origin v0.6.0`. TestPyPI gets it at once; check it with
+   `pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ tonic-music` in a fresh
+   virtualenv, then approve the waiting `pypi` deployment in the GitHub Actions run.
+
+Note: Material for MkDocs reaches end of life on 2027-05-05; its successor (Zensical) reads the same `mkdocs.yml`.
 
 ## 1. Pick the name - **done**
 
