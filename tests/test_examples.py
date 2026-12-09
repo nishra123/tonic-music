@@ -51,13 +51,24 @@ def test_catalog_examples():
     assert not bad, bad
 
 
+OPTIONAL_LIBS = {"vsco", "musescore", "world"}    # packs beyond `tonic setup`'s default
+
+
+def needs_missing_library(msg: str) -> bool:
+    """An example written for an optional library that is not installed here (e.g. vsco in CI)."""
+    m = re.search(r"no library '(\w+)'", msg)
+    return bool(m) and m.group(1) in OPTIONAL_LIBS
+
+
 def test_doc_examples():
-    bad = []
+    bad, skipped = [], []
     for where, code in doc_blocks():
         ok, msg, err = compile_script(code, where)
         if not ok:
-            bad.append((where, msg))
+            (skipped if needs_missing_library(msg) else bad).append((where, msg))
     assert not bad, bad
+    if skipped:
+        print(f"skipped {len(skipped)} example(s) that need an optional library: {[w for w, _ in skipped]}")
 
 
 if __name__ == "__main__":
