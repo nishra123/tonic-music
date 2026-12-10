@@ -30,9 +30,9 @@ through Pyodide, the same GeneralUser GS sounds). Choose a style and a mood, or 
 writes a starter song you can edit; it plays again as you type. Nothing you write is sent anywhere.
 
 Switch on **AI** next to the prompt box to change songs in plain words: "add a flute melody in the chorus",
-"make it slower", "use a violin instead". A small model (Qwen3.5 0.8B, about 490 MB, or the more accurate
-Qwen2.5-Coder 1.5B, about 1.3 GB; both Apache-2.0) downloads once and runs inside the page, fastest with a
-graphics card (WebGPU). It always starts from a working
+"make it slower", "use a violin instead". A small model (Qwen3.5 0.8B fine-tuned for Tonic, about 490 MB, Apache-2.0:
+[Nishra014/tonic-qwen3.5-0.8b](https://huggingface.co/Nishra014/tonic-qwen3.5-0.8b)) downloads once and runs
+inside the page, fastest with a graphics card (WebGPU). It always starts from a working
 song; Tonic checks every answer and sends any mistake back to the model to fix, and if it still fails your song
 is left as it was. Ctrl+Z undoes a change. Your words and code stay on your computer.
 

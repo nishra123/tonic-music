@@ -37,6 +37,35 @@ EDIT = [
     (POP, "make the drums play a disco beat", "'disco' in code"),
 ]
 
+JAZZ = make(style="jazz", mood="romantic", seconds=30)
+FOLK = make(style="folk", mood="happy", seconds=30)
+
+# Written before any training data, in everyday words the training templates avoid ("unseen" set).
+NEW2 = [
+    ("something to fall asleep to, very soft, with a celesta", "'celesta' in sounds and tempo is not None and tempo <= 80"),
+    ("background music for a cooking video, upbeat and light, ukulele", "'ukulele' in sounds and tempo >= 100"),
+    ("a spooky halloween theme with an organ", "any('organ' in s for s in sounds) and ('minor' in code or 'm7' in code or 'Am' in code or 'Dm' in code)"),
+    ("triumphant victory fanfare for trumpets, short", "any('trumpet' in s for s in sounds) and r['seconds'] <= 30"),
+    ("chill beats with a rhodes and some vinyl-style swing", "'electric_piano_1' in sounds and 'swing=' in code"),
+    ("a country tune with banjo and fiddle", "'banjo' in sounds and 'fiddle' in sounds"),
+    ("evening raga yaman, slow, flute instead of sitar", "'raga=\"yaman\"' in code and 'sitar' not in sounds and ('flute' in sounds or 'bansuri' in sounds)"),
+    ("dreamy synthwave at 100 bpm with a saw lead", "tempo == 100 and 'saw_lead' in sounds"),
+    ("a waltz-like piece for strings, gentle", "any('strings' in s or s in ('violin', 'cello', 'viola') for s in sounds)"),
+    ("hard-hitting trap beat with 808s, 140 bpm, dark", "'808' in code and tempo == 140"),
+]
+EDIT2 = [
+    (JAZZ, "swap the sax for a clarinet", "'clarinet' in sounds and not any('sax' in s for s in sounds)"),
+    (JAZZ, "speed it up a bit, like 120", "tempo == 120"),
+    (FOLK, "get rid of the drums", "not re.search(r'song\\.drums\\(', code)"),
+    (FOLK, "the melody should be on a mandolin", "'mandolin' in sounds and 'fiddle' not in sounds"),
+    (POP, "give the chorus a different drum pattern, something funky", "'funk' in code"),
+    (ROCK, "can the intro be removed", "'intro' not in sections"),
+    (LOFI, "put the piano more to the left", "re.search(r'electric_piano_1\"[^)]*pan=-0\\.[3-9]', code) is not None"),
+    (POP, "make the bass louder", "re.search(r'fingered_bass\"[^)]*volume=(0\\.9|1)', code) is not None"),
+    (INDIAN, "change the raga to bhupali", "'raga=\"bhupali\"' in code"),
+    (ROCK, "play the chorus twice", "sections.count('chorus') == 2"),
+]
+
 
 def cases() -> list[dict]:
     out = []
@@ -45,4 +74,10 @@ def cases() -> list[dict]:
         out.append({"id": f"new{i}", "kind": "new", "request": words, "start": make(c), "check": check})
     for i, (start, words, check) in enumerate(EDIT):
         out.append({"id": f"edit{i}", "kind": "edit", "request": words, "start": start, "check": check})
+    for i, (words, check) in enumerate(NEW2):
+        out.append({"id": f"unew{i}", "kind": "new", "set": "unseen", "request": words, "start": make(read(words)),
+                    "check": check})
+    for i, (start, words, check) in enumerate(EDIT2):
+        out.append({"id": f"uedit{i}", "kind": "edit", "set": "unseen", "request": words, "start": start,
+                    "check": check})
     return out

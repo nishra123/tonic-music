@@ -343,7 +343,7 @@ def _western(c: Choices) -> str:
             roots = f"[n.replace('maj7', '').replace('m7', 'm').replace('7', '') for n in {var}]"
         else:                                          # "A minor" -> "A"
             roots = f"[n.split()[0] for n in {var}]"
-        return [f'bass.bassline({roots}, pattern="{st["bassline"]}")']
+        return [f'bass.bassline({roots}, pattern="{st.get("bassline", "root")}")']
 
     def drum_lines(groove: str, fill: str) -> list[str]:
         if not has_drums:

@@ -20,3 +20,5 @@ docs/playground/assets.json
 .claude/
 docs/playground/ai-eval.html
 docs/playground/ai-cases.json
+# local model files for testing the playground AI (?ai=local:NAME)
+docs/playground/models/

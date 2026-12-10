@@ -131,7 +131,7 @@ def check_reply(reply: str, check: str | None = None, start: str | None = None) 
     if not r["ok"]:
         out["retry"] = retry(reply, r.get("line"), r["error"])
     elif check:
-        env = facts(code, r)
+        env = facts(code, r) | {"re": re}
         if start is not None:
             env["start"] = start
             env["start_sections"] = [s["name"] for s in web.build(start).get("sections", [])]

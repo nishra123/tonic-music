@@ -160,10 +160,10 @@ async function fromPrompt(text) {
 
 // ---------- the AI (optional): a small model inside this page changes songs from plain words.
 // It always starts from a working song, Tonic checks every answer, and a refused answer goes back with the error.
-// Measured on 20 requests (tools/ai_eval): the small model served 13, the larger 15, the keyword reader alone 9.
+// Measured on 40 requests (tools/ai_eval): Qwen3.5 0.8B fine-tuned for Tonic (tools/ai_train) served 34, the
+// original 25, Qwen2.5-Coder 1.5B (1.3 GB) 28, the keyword reader alone 17. Add a model here to offer a choice.
 const AI_MODELS = {
-  small: { id: "onnx-community/Qwen3.5-0.8B-Text-ONNX", mb: 490, label: "Qwen3.5 0.8B" },
-  large: { id: "onnx-community/Qwen2.5-Coder-1.5B-Instruct", mb: 1350, label: "Qwen2.5-Coder 1.5B" },
+  small: { id: "Nishra014/tonic-qwen3.5-0.8b", mb: 490, label: "Tonic AI (Qwen3.5 0.8B)" },
 };
 const aiSize = () => AI_MODELS[$("aiSize").value] ? $("aiSize").value : "small";
 const aiModel = () => new URLSearchParams(location.search).get("ai") ?? AI_MODELS[aiSize()].id;
@@ -234,7 +234,7 @@ async function aiApply(request, code, what) {
 function setAiButtons() {
   const on = $("aiOn").checked;
   $("changeBtn").hidden = !on;
-  $("aiSize").hidden = !on;
+  $("aiSize").hidden = !on || Object.keys(AI_MODELS).length < 2;
   $("aiSize").disabled = aiBusy;
   $("changeBtn").disabled = aiBusy;
   $("askBtn").disabled = aiBusy;

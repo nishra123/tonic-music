@@ -28,6 +28,7 @@ def main() -> int:
     ap.add_argument("model")
     ap.add_argument("--adapter")
     ap.add_argument("--only")
+    ap.add_argument("--set", default="all", choices=["all", "seen", "unseen"])
     ap.add_argument("--tries", type=int, default=3)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
@@ -53,7 +54,7 @@ def main() -> int:
 
     results = []
     for c in cases():
-        if a.only and c["id"] != a.only:
+        if (a.only and c["id"] != a.only) or (a.set != "all" and c.get("set", "seen") != a.set):
             continue
         msgs = ai.messages(c["request"], c["start"])
         tries = []

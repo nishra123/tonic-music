@@ -13,7 +13,11 @@ async function load({ model, dtypeGpu = "q4f16", dtypeCpu = "q4" }) {
   if (loaded === model) return postMessage({ type: "loaded", model, device: gen.device });
   const gpu = await hasWebGPU();
   const device = gpu ? "webgpu" : "wasm";
-  gen = await pipeline("text-generation", model, {
+  // Testing only: ?ai=local:NAME loads models/NAME/ next to this page (one q4f16 file, used on both devices).
+  const local = model.startsWith("local:");
+  env.allowLocalModels = local; env.allowRemoteModels = !local; env.localModelPath = "models/";
+  if (local) dtypeCpu = dtypeGpu;
+  gen = await pipeline("text-generation", local ? model.slice(6) : model, {
     dtype: gpu ? dtypeGpu : dtypeCpu, device,
     progress_callback: p => {
       if (p.status === "progress_total") postMessage({ type: "progress", loaded: p.loaded, total: p.total });
