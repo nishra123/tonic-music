@@ -13,7 +13,6 @@ import sys
 
 import numpy as np
 import onnx
-import torch
 from onnx import numpy_helper
 from safetensors.torch import load_file
 
