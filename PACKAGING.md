@@ -25,6 +25,8 @@ to change and why. Items marked **done** are in place and tested.
   the `pypi` environment. Trusted publishing: no tokens. **done**
 - **Released: tonic-music 0.6.0 on PyPI (https://pypi.org/project/tonic-music/) and TestPyPI, 2026-12-09.**
   Verified: `pip install tonic-music` in a clean virtualenv, `tonic doctor`, example renders.
+- **Released: tonic-music 0.6.1, 2026-12-11** (`tonicmusic.ai` for the playground AI, a bass fix for ambient /
+  cinematic songs). Verified: installed from TestPyPI and PyPI in clean virtualenvs, `tonic doctor`.
 
 ### Next releases
 
